@@ -1,0 +1,15 @@
+No syntax errors detected in ./app/Models/Post.php
+No syntax errors detected in ./app/Models/User.php
+No syntax errors detected in ./app/Http/Controllers/PageController.php
+No syntax errors detected in ./app/Http/Controllers/ApiController.php
+No syntax errors detected in ./app/Http/Controllers/AccountController.php
+No syntax errors detected in ./database/migrations/2026_01_02_000000_add_post_indexes.php
+No syntax errors detected in ./database/migrations/2026_01_01_000000_create_blog_tables.php
+No syntax errors detected in ./database/seeders/DatabaseSeeder.php
+No syntax errors detected in ./public/index.php
+No syntax errors detected in ./bootstrap/app.php
+No syntax errors detected in ./tests/Feature/BlogTest.php
+No syntax errors detected in ./tests/TestCase.php
+No syntax errors detected in ./routes/web.php
+No syntax errors detected in ./routes/api.php
+No syntax errors detected in ./routes/console.php

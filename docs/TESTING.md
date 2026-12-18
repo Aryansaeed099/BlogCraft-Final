@@ -1,0 +1,4 @@
+# Acceptance and testing
+Create a separate MySQL database named blogcraft_test and a test-only user with permissions only on that database. Set DB_USERNAME and DB_PASSWORD to the test user in the terminal before running vendor/bin/phpunit. RefreshDatabase can drop tables; never point tests at production. GitHub Actions provides a disposable MySQL service automatically.
+Manual checks: mobile widths 360 and 768 pixels; navigation and forms; register/login/logout; create/edit/delete and search; second account forbidden from modifying first account posts; dashboard counts; profile update with current password; password change; API token revocation; validation errors; HTTPS and /up after deployment.
+Status: PHP syntax and ZIP integrity checked locally. PHPUnit, MySQL integration, browser and live deployment not executed in the authoring environment (Composer and PDO MySQL unavailable). Run CI and manual checks before submission.

@@ -1,0 +1,18 @@
+<?php
+namespace Tests\Feature;
+use Tests\TestCase;
+use App\Models\User;
+use App\Models\Post;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+class BlogTest extends TestCase {
+ use RefreshDatabase;
+ private function user($email='writer@example.test'): User {return User::create(['name'=>'Writer','email'=>$email,'password'=>Hash::make('Password123!')]);}
+ private function data(): array {return ['title'=>'Laravel story','category'=>'PHP','content'=>'A useful story'];}
+ public function test_public_pages_and_guest_protection(): void {$this->get('/')->assertOk();$this->get('/up')->assertOk();$this->get('/dashboard')->assertRedirect('/login');$this->get('/account')->assertRedirect('/login');}
+ public function test_registration_login_logout(): void {$this->post('/register',['name'=>'Writer','email'=>'new@example.test','password'=>'Password123!','password_confirmation'=>'Password123!'])->assertRedirect('/dashboard');$this->assertAuthenticated();$this->post('/logout')->assertRedirect('/');$this->assertGuest();$this->post('/login',['email'=>'new@example.test','password'=>'Password123!'])->assertRedirect('/dashboard');$this->assertAuthenticated();}
+ public function test_crud_and_ownership(): void {$owner=$this->user();$other=$this->user('other@example.test');$this->actingAs($owner)->post('/blog',$this->data())->assertRedirect();$post=Post::firstOrFail();$this->get('/blog/'.$post->id)->assertOk()->assertSee('Laravel story');$this->actingAs($other)->get('/blog/'.$post->id.'/edit')->assertForbidden();$this->put('/blog/'.$post->id,$this->data())->assertForbidden();$this->delete('/blog/'.$post->id)->assertForbidden();$this->actingAs($owner)->put('/blog/'.$post->id,array_replace($this->data(),['title'=>'Updated']))->assertRedirect();$this->assertDatabaseHas('posts',['title'=>'Updated']);$this->delete('/blog/'.$post->id)->assertRedirect('/dashboard');$this->assertDatabaseMissing('posts',['id'=>$post->id]);}
+ public function test_validation_and_dashboard_scope(): void {$owner=$this->user();$other=$this->user('other@example.test');$other->posts()->create(array_replace($this->data(),['title'=>'Private dashboard marker']));$this->actingAs($owner)->post('/blog',[])->assertSessionHasErrors(['title','category','content']);$this->get('/dashboard')->assertOk()->assertDontSee('Private dashboard marker');}
+ public function test_api_lifecycle(): void {$this->postJson('/api/posts',$this->data())->assertUnauthorized();$token=$this->postJson('/api/register',['name'=>'API Writer','email'=>'api@example.test','password'=>'Password123!','password_confirmation'=>'Password123!'])->assertCreated()->json('token');$headers=['Authorization'=>'Bearer '.$token];$id=$this->postJson('/api/posts',$this->data(),$headers)->assertCreated()->json('id');$this->getJson('/api/posts/'.$id)->assertOk();$this->putJson('/api/posts/'.$id,array_replace($this->data(),['title'=>'API update']),$headers)->assertOk();$this->deleteJson('/api/posts/'.$id,[],$headers)->assertNoContent();$this->postJson('/api/logout',[],$headers)->assertNoContent();$this->postJson('/api/posts',$this->data(),$headers)->assertUnauthorized();}
+ public function test_password_change_revokes_api_token(): void {$user=$this->user();$user->api_token_hash=hash('sha256','old-token');$user->save();$this->actingAs($user)->put('/account/password',['current_password'=>'Password123!','password'=>'NewPassword123!','password_confirmation'=>'NewPassword123!'])->assertRedirect();$this->assertTrue(Hash::check('NewPassword123!',$user->fresh()->password));$this->assertNull($user->fresh()->api_token_hash);}
+}

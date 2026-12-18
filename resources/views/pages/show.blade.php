@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title',$post->title)
+@section('content')<section class="section"><div class="container narrow"><a href="{{ route('home') }}">← All stories</a><div class="my-5"><span class="tag">{{ $post->category }}</span><h1 class="display-5 fw-bold mt-3">{{ $post->title }}</h1><p class="text-muted">By {{ $post->user->name }} · {{ $post->created_at->format('M d, Y') }}</p></div><div class="article-body" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ $post->content }}</div>@if(auth()->id()===$post->user_id)<a class="btn btn-outline-primary mt-4" href="{{ route('blog.edit',$post) }}">Edit story</a>@endif</div></section>@endsection

@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title',$post->exists?'Edit story':'Create story')
+@section('content')<section class="section"><div class="container narrow"><div class="panel"><h1 class="h2">{{ $post->exists?'Edit story':'Create a story' }}</h1><form method="POST" action="{{ $post->exists?route('blog.update',$post):route('blog.store') }}">@csrf @if($post->exists) @method('PUT') @endif
+<label class="form-label mt-3" for="title">Title</label><input class="form-control" id="title" name="title" maxlength="200" required value="{{ old('title',$post->title) }}">
+<label class="form-label mt-3" for="category">Category</label><input class="form-control" id="category" name="category" maxlength="80" required value="{{ old('category',$post->category) }}">
+<label class="form-label mt-3" for="content">Content</label><textarea class="form-control" id="content" name="content" rows="12" maxlength="50000" required>{{ old('content',$post->content) }}</textarea><small><span id="wordCount">0</span> words</small><div class="mt-4 d-flex gap-2"><button class="btn btn-primary">{{ $post->exists?'Save changes':'Publish story' }}</button><a class="btn btn-outline-secondary" href="{{ route('dashboard') }}">Cancel</a></div></form></div></div></section>@endsection
